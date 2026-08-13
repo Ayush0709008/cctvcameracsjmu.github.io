@@ -1,0 +1,50 @@
+{
+  "conf_threshold": 0.25,
+  "iou_threshold": 0.45,
+  "line_y_ratio": 0.9,
+  "line_orientation": "HORIZONTAL",
+  "audio_alarm_enabled": true,
+  "mask_sensitivity": "STRICT",
+  "weapon_detection_enabled": true,
+  "no_plate_alert_enabled": true,
+  "night_vision_enabled": false,
+  "reid_threshold": 0.78,
+  "duplicate_suppression_sec": 3,
+  "webhook_url": "",
+  "snapshot_retention_days": 30,
+  "alert_persistence_frames": 15,
+  "target_classes": [
+    "person",
+    "car",
+    "motorcycle",
+    "bus",
+    "truck",
+    "weapon (knife)",
+    "weapon (scissors)"
+  ],
+  "cameras": [
+    {
+      "id": "cam_1",
+      "name": "Gate 01 - Main Entrance",
+      "source": "0",
+      "line_ratio": 0.5
+    },
+    {
+      "id": "cam_2",
+      "name": "Gate 02 - North Entrance",
+      "source": "data/test.mp4",
+      "line_ratio": 0.5
+    },
+    {
+      "id": "cam_3",
+      "name": "Gate 03 - Service Entrance",
+      "source": "demo",
+      "line_ratio": 0.5
+    }
+  ],
+  "clahe_night_vision": false,
+  "audio_alarm": false,
+  "weapon_detection": false,
+  "noplate_alert": false,
+  "retention_days": 30
+}

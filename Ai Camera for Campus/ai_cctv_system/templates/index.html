@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSJMU Security Matrix - AI CCTV Surveillance Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="cyber-background"></div>
+    <div class="cyber-grid-overlay"></div>
+    <div class="cyber-scanlines" id="cyberScanlines"></div>
+
+    <!-- EMERGENCY LOCKDOWN OVERLAY (HIDDEN BY DEFAULT) -->
+    <div id="lockdownBanner" class="lockdown-overlay hidden">
+      <div class="lockdown-content glass-card">
+        <div class="lockdown-shield-icon">🛡️</div>
+        <h1 class="lockdown-title">🚨 EMERGENCY GATE LOCKDOWN ACTIVE 🚨</h1>
+        <p class="lockdown-sub">CSJMU CAMPUS GATES SEALED - THREAT DISPATCHED TO SECURITY UNITS</p>
+        <div class="lockdown-actions">
+          <button id="disableLockdownBtn" class="btn btn-emerald btn-lg glow">DEACTIVATE LOCKDOWN SYSTEM</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-layout">
+      <!-- TOP NAVBAR HUD HEADER -->
+      <header class="navbar glass-card">
+        <div class="brand-zone">
+          <div class="brand-logo">
+            <span class="logo-text">CSJMU</span>
+            <span class="logo-pulse"></span>
+          </div>
+          <div class="brand-info">
+            <div class="title-row">
+              <h1 class="brand-title">CSJMU AI SECURITY MATRIX</h1>
+              <span class="cyber-badge">v3.5 PRO</span>
+            </div>
+            <p class="brand-subtitle">Spatial Threat Radar • ANPR • Person Re-ID Intelligence • Autonomous CCTV Surveillance</p>
+          </div>
+        </div>
+
+
+
+        <div class="nav-right">
+          <!-- LIVE NETWORK TELEMETRY -->
+          <div class="net-status-badge" title="Live Server Ping Latency">
+            <span class="pulse-dot green" id="netStatusDot"></span>
+            <span id="pingLatencyText">PING: --ms</span>
+          </div>
+
+          <div class="live-clock" id="liveClock">--:--:--</div>
+
+          <!-- AUDIO SYNTH & TTS TOGGLES -->
+          <div class="audio-controls-group">
+            <label class="tts-voice-toggle" title="Web Audio Synthesizer FX">
+              <input type="checkbox" id="toggleAudioSynth" checked />
+              <span class="tts-icon">🔊 FX Sound</span>
+            </label>
+
+            <label class="tts-voice-toggle" title="AI Text-to-Speech Voice Alerts">
+              <input type="checkbox" id="toggleTtsVoice" checked />
+              <span class="tts-icon">🗣️ AI Voice</span>
+            </label>
+          </div>
+
+          <!-- CYBER ACCENT THEME PICKER -->
+          <div class="theme-picker" title="Cyber Accent Theme Selector">
+            <span class="theme-dot cyan active" data-theme="cyan" title="Cyber Cyan"></span>
+            <span class="theme-dot green" data-theme="green" title="Matrix Green"></span>
+            <span class="theme-dot red" data-theme="red" title="Tactical Red"></span>
+            <span class="theme-dot amber" data-theme="amber" title="Amber Gold"></span>
+          </div>
+
+          <!-- ANPR VEHICLE WATCHLIST CONSOLE BUTTON -->
+          <button id="watchlistBtn" type="button" class="btn btn-cyber-outline sm" title="ANPR Vehicle Watchlist Console">
+            🚗 Watchlist
+          </button>
+
+          <!-- KEYBOARD SHORTCUTS MODAL BUTTON -->
+          <button id="hotkeysBtn" type="button" class="btn btn-cyber-outline sm" title="Keyboard Shortcuts [?]">
+            ⌨️ Hotkeys
+          </button>
+
+          <a href="/api/security_report" target="_blank" class="btn btn-cyber-outline sm" id="executiveReportBtn" title="Print Executive Security Report">
+            📄 Audit Report
+          </a>
+
+          <button id="lockdownBtn" type="button" class="btn btn-lockdown glow-red">
+            🚨 LOCKDOWN
+          </button>
+
+          <button id="openSettingsBtn" type="button" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </button>
+
+          <a href="/api/export_csv" class="btn btn-emerald" id="csvExportBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV Log
+          </a>
+        </div>
+      </header>
+
+      <!-- MULTI-CAMERA MASTER CONTROL BAR -->
+      <section class="master-control-bar glass-card">
+        <div class="master-btn-group">
+          <button id="startAllBtn" type="button" class="btn btn-emerald">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Start All Channels
+          </button>
+          <button id="stopAllBtn" type="button" class="btn btn-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg>
+            Stop All Channels
+          </button>
+          <button id="recordBtn" type="button" class="btn btn-cyber-outline sm">
+            🔴 Start Recording
+          </button>
+          <button id="drawZoneBtn" type="button" class="btn btn-cyber-outline sm">
+            📐 Perimeter Polygon
+          </button>
+        </div>
+
+        <div class="global-sync-group">
+          <span class="cyber-label">Global Gate Line Sync:</span>
+          <input id="globalSyncSlider" type="range" min="10" max="90" value="50" class="cyber-slider sm" />
+          <strong id="globalSyncVal" class="text-cyan">50%</strong>
+        </div>
+
+        <button id="openAddCamModalBtn" type="button" class="btn btn-primary sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add CCTV Stream
+        </button>
+
+        <button id="mobileNavToggle" type="button" class="btn btn-cyber-outline sm mobile-only-btn">
+          <span>☰ Menu</span>
+        </button>
+      </section>
+
+      <!-- LIVE THREAT TICKER ALERT BAR -->
+      <div class="threat-ticker-bar glass-card" id="threatTickerBar">
+        <div class="ticker-badge">
+          <span class="pulse-dot red"></span>
+          <span class="ticker-label-text">SECURITY THREAT TICKER</span>
+        </div>
+        <div class="ticker-marquee-wrapper">
+          <div class="ticker-content" id="tickerText">No high-risk security threats detected. All campus gates status: NOMINAL CLEAR.</div>
+        </div>
+      </div>
+
+      <!-- MAIN GRID CONTAINER -->
+      <div class="dashboard-grid">
+        <!-- SIDEBAR CONTROLS -->
+        <aside class="sidebar-column" id="sidebarColumn">
+          <!-- CAMERA CHANNEL SELECTOR -->
+          <section class="glass-card panel">
+            <h2 class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Active Camera Feed
+            </h2>
+
+            <div class="form-group">
+              <label for="cameraSelect">Camera Channel</label>
+              <select id="cameraSelect" class="cyber-input">
+                <option value="cam_1">Gate 01 - Main Entrance</option>
+                <option value="cam_2">Gate 02 - North Entrance</option>
+                <option value="cam_3">Gate 03 - Service Entrance</option>
+                <option value="MATRIX">4-CAMERA MATRIX GRID VIEW</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sourceType">Stream Mode</label>
+              <select id="sourceType" class="cyber-input">
+                <option value="webcam">Webcam / USB Feed</option>
+                <option value="video file">Video File (MP4/AVI)</option>
+                <option value="demo">Demo Simulation Mode</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sourceValue">Source Index / Path / RTSP</label>
+              <input id="sourceValue" type="text" class="cyber-input" value="0" placeholder="0 or data/test.mp4 or rtsp://" />
+            </div>
+
+            <div class="btn-group">
+              <button id="startBtn" type="button" class="btn btn-primary glow-cyan">Start Channel</button>
+              <button id="stopBtn" type="button" class="btn btn-danger" disabled>Stop Channel</button>
+            </div>
+          </section>
+
+          <!-- VIRTUAL GATE LINE ADJUSTMENT -->
+          <section class="glass-card panel">
+            <h2 class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/></svg>
+              Virtual Gate Line Height
+            </h2>
+            <div class="slider-row">
+              <span class="cyber-label">Line Position Ratio:</span>
+              <strong id="lineRatioVal" class="text-cyan">50%</strong>
+            </div>
+            <input id="gateLineSlider" type="range" min="10" max="90" value="50" class="cyber-slider" />
+            <p class="help-text">Reposition crossing gate line across video frame resolution.</p>
+          </section>
+
+          <!-- VISUAL OVERLAY TOGGLES -->
+          <section class="glass-card panel">
+            <h2 class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              AI Visual HUD Overlays
+            </h2>
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>Threat Boxes & ANPR Badges</span>
+                <input type="checkbox" id="toggleBoxes" checked />
+                <span class="toggle-switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span>Motion Trajectory Tails</span>
+                <input type="checkbox" id="toggleTraces" checked />
+                <span class="toggle-switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span>Gate Line & Counter Overlay</span>
+                <input type="checkbox" id="toggleLine" checked />
+                <span class="toggle-switch"></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- LIVE STAT CARDS -->
+          <section class="stat-cards-grid">
+            <div class="stat-card card-green">
+              <div class="stat-icon">📥</div>
+              <div class="stat-body">
+                <div class="stat-label">ENTRY (IN)</div>
+                <div class="stat-val" id="inCount">0</div>
+              </div>
+            </div>
+            <div class="stat-card card-red">
+              <div class="stat-icon">📤</div>
+              <div class="stat-body">
+                <div class="stat-label">EXIT (OUT)</div>
+                <div class="stat-val" id="outCount">0</div>
+              </div>
+            </div>
+            <div class="stat-card card-yellow">
+              <div class="stat-icon">⚠️</div>
+              <div class="stat-body">
+                <div class="stat-label">THREATS</div>
+                <div class="stat-val" id="threatCount">0</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CSJMU CAMPUS THREAT LEVEL GAUGE -->
+          <section class="glass-card panel">
+            <h2 class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Campus Threat Index
+            </h2>
+            <div class="threat-gauge-wrapper">
+              <div class="threat-gauge-header">
+                <span class="cyber-label">Security Threat Rating:</span>
+                <strong id="threatScoreText" class="text-cyan">0% (NOMINAL)</strong>
+              </div>
+              <div class="threat-progress-track">
+                <div id="threatProgressBar" class="threat-progress-fill" style="width: 5%;"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SYSTEM HEALTH -->
+          <section class="glass-card panel">
+            <h2 class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              System Health & Telemetry
+            </h2>
+            <div class="stat-cards-grid health-grid">
+              <div class="stat-card health-card">
+                <div class="stat-label">CPU</div>
+                <div class="stat-val" id="cpuVal">0%</div>
+                <div class="mini-bar"><div class="mini-bar-fill" id="cpuBar" style="width: 0%"></div></div>
+              </div>
+              <div class="stat-card health-card">
+                <div class="stat-label">RAM</div>
+                <div class="stat-val" id="ramVal">0%</div>
+                <div class="mini-bar"><div class="mini-bar-fill" id="ramBar" style="width: 0%"></div></div>
+              </div>
+              <div class="stat-card health-card">
+                <div class="stat-label">DISK</div>
+                <div class="stat-val" id="diskVal">0%</div>
+                <div class="mini-bar"><div class="mini-bar-fill" id="diskBar" style="width: 0%"></div></div>
+              </div>
+            </div>
+            <div class="uptime-row">
+              <span class="cyber-label">System Uptime:</span>
+              <span id="uptimeVal" class="text-cyan">0s</span>
+            </div>
+          </section>
+        </aside>
+
+        <!-- MAIN MONITORING CONTENT -->
+        <main class="main-column">
+          <!-- VIDEO MONITORING CONSOLE SECTION -->
+          <section class="glass-card video-card">
+            <!-- VIDEO SECTION TOP TOOLBAR & CONTROLS -->
+            <div class="video-header">
+              <div class="cam-title">
+                <span class="rec-dot" id="recPulseDot"></span>
+                <span id="activeCamTitle">GATE 01 - MAIN ENTRANCE</span>
+                <span class="hud-badge cyan" id="hudMode">SOLO 1x1</span>
+              </div>
+              <div class="hud-badges">
+                <!-- LAYOUT SWITCHER PILLS -->
+                <div class="layout-selector-bar">
+                  <button type="button" class="btn-layout active" id="layoutSoloBtn" title="Focus View (1x1)">📺 1x1</button>
+                  <button type="button" class="btn-layout" id="layoutGridBtn" title="Matrix Grid View (2x2)">🔲 2x2</button>
+                  <button type="button" class="btn-layout" id="layoutSplitBtn" title="Pip Split View (1+2)">🖼️ Split</button>
+                </div>
+
+                <!-- DIGITAL ZOOM PILLS -->
+                <div class="zoom-selector-bar">
+                  <span class="zoom-label">ZOOM:</span>
+                  <button type="button" class="btn-zoom active" data-zoom="1.0">1.0x</button>
+                  <button type="button" class="btn-zoom" data-zoom="1.5">1.5x</button>
+                  <button type="button" class="btn-zoom" data-zoom="2.0">2.0x</button>
+                  <button type="button" class="btn-zoom" data-zoom="3.0">3.0x</button>
+                </div>
+
+                <!-- STREAM VISION FILTER -->
+                <select id="streamFilterSelect" class="cyber-input sm stream-filter-select" title="Cyber Vision Stream Filter">
+                  <option value="none">Standard RGB Feed</option>
+                  <option value="thermal">Thermal Cyber-Vision</option>
+                  <option value="matrix">Matrix Green HUD</option>
+                  <option value="night">Infrared Night Vision</option>
+                  <option value="crt">Cyberpunk Blue CRT</option>
+                  <option value="edge">Edge Outline Detection</option>
+                </select>
+
+                <button id="recordBtn" type="button" class="btn btn-cyber-outline sm" title="Record Live Session Video">🔴 Rec</button>
+                <button id="captureFrameBtn" type="button" class="btn btn-emerald sm">📸 Snap</button>
+                <button id="drawZoneBtn" type="button" class="btn btn-cyber-outline sm" title="Draw Perimeter Danger Zone">📐 ROI Zone</button>
+                <button id="fullscreenBtn" type="button" class="btn btn-cyber-outline sm" title="Toggle Fullscreen Feed">⛶ Fullscreen</button>
+              </div>
+            </div>
+
+            <!-- CAMERA SOURCE SELECTOR STRIP -->
+            <div class="cam-strip-bar">
+              <span class="strip-label">ACTIVE CAMERAS:</span>
+              <button type="button" class="btn-cam-pill active" data-cam="cam_1">📹 Gate 01 (Main)</button>
+              <button type="button" class="btn-cam-pill" data-cam="cam_2">📹 Gate 02 (North)</button>
+              <button type="button" class="btn-cam-pill" data-cam="cam_3">📹 Gate 03 (Service)</button>
+              <button type="button" class="btn-cam-pill" data-cam="cam_4">📹 Gate 04 (South)</button>
+            </div>
+
+            <!-- SINGLE SOLO VIEW PLAYER CONTAINER -->
+            <div class="video-wrapper" id="singleVideoWrapper">
+              <!-- HUD CORNER RETICLES -->
+              <div class="hud-corners">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+              </div>
+
+              <!-- CYBER SCANLINE ANIMATION OVERLAY -->
+              <div class="cyber-scanline"></div>
+
+              <!-- REALTIME TELEMETRY HUD OVERLAY -->
+              <div class="video-telemetry-overlay">
+                <span class="telemetry-item" id="fpsVal">FPS: 29.8</span>
+                <span class="telemetry-divider">•</span>
+                <span class="telemetry-item" id="bitrateVal">BITRATE: 4.8 Mbps</span>
+                <span class="telemetry-divider">•</span>
+                <span class="telemetry-item" id="latencyVal">LATENCY: 12ms</span>
+                <span class="telemetry-divider">•</span>
+                <span class="telemetry-item" id="engineVal">YOLOv8x + ByteTrack ACTIVE</span>
+                <span class="telemetry-divider">•</span>
+                <span class="telemetry-item text-emerald">1080P @ 60FPS</span>
+              </div>
+
+              <!-- MAIN VIDEO FEED IMAGE -->
+              <img id="videoFeed" src="/video_feed/cam_1" alt="Live CCTV Video Feed" />
+
+              <!-- ROI POLYGON DRAW CANVAS OVERLAY -->
+              <canvas id="roiCanvas" class="roi-canvas-overlay hidden"></canvas>
+            </div>
+
+            <!-- MULTI-CAMERA MATRIX GRID 2x2 / SPLIT VIEW CONTAINER -->
+            <div class="matrix-grid-wrapper hidden" id="matrixWrapper">
+              <div class="matrix-cell glass-card" id="cellCam1">
+                <div class="cell-label">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="pulse-dot green"></span> 
+                    <strong>GATE 01 - MAIN ENTRANCE</strong>
+                  </div>
+                  <div class="cell-actions">
+                    <button type="button" class="btn-cell-act focus-cam-btn" data-cam="cam_1">🔍 Focus</button>
+                    <button type="button" class="btn-cell-act snap-cam-btn" data-cam="cam_1">📸</button>
+                  </div>
+                </div>
+                <div class="matrix-feed-box">
+                  <img src="/video_feed/cam_1" alt="Cam 1 Feed" />
+                </div>
+              </div>
+              <div class="matrix-cell glass-card" id="cellCam2">
+                <div class="cell-label">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="pulse-dot green"></span> 
+                    <strong>GATE 02 - NORTH ENTRANCE</strong>
+                  </div>
+                  <div class="cell-actions">
+                    <button type="button" class="btn-cell-act focus-cam-btn" data-cam="cam_2">🔍 Focus</button>
+                    <button type="button" class="btn-cell-act snap-cam-btn" data-cam="cam_2">📸</button>
+                  </div>
+                </div>
+                <div class="matrix-feed-box">
+                  <img src="/video_feed/cam_2" alt="Cam 2 Feed" />
+                </div>
+              </div>
+              <div class="matrix-cell glass-card" id="cellCam3">
+                <div class="cell-label">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="pulse-dot green"></span> 
+                    <strong>GATE 03 - SERVICE ENTRANCE</strong>
+                  </div>
+                  <div class="cell-actions">
+                    <button type="button" class="btn-cell-act focus-cam-btn" data-cam="cam_3">🔍 Focus</button>
+                    <button type="button" class="btn-cell-act snap-cam-btn" data-cam="cam_3">📸</button>
+                  </div>
+                </div>
+                <div class="matrix-feed-box">
+                  <img src="/video_feed/cam_3" alt="Cam 3 Feed" />
+                </div>
+              </div>
+              <div class="matrix-cell glass-card" id="cellCam4">
+                <div class="cell-label">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="pulse-dot yellow"></span> 
+                    <strong>GATE 04 - SOUTH GATE</strong>
+                  </div>
+                  <div class="cell-actions">
+                    <button type="button" class="btn-cell-act focus-cam-btn" data-cam="cam_1">🔍 Focus</button>
+                    <button type="button" class="btn-cell-act snap-cam-btn" data-cam="cam_1">📸</button>
+                  </div>
+                </div>
+                <div class="matrix-feed-box">
+                  <img src="/video_feed/cam_1" alt="Cam 4 Feed" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- REAL-TIME ANALYTICS CHARTS & HOURLY HISTOGRAM -->
+          <section class="analytics-grid">
+            <div class="glass-card chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Class & Threat Category Distribution</h3>
+                <span class="cyber-badge-sm">LIVE</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="typeChart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Peak 24-Hour Traffic Activity Histogram</h3>
+                <span class="cyber-badge-sm cyan">HOURLY</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="hourlyChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- FREQUENT VISITORS DIRECTORY -->
+          <section class="glass-card logs-card">
+            <div class="section-title-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <h3 class="table-title">Person Re-ID Frequent Visitors Directory</h3>
+                <span class="visitor-count-tag" id="visitorCountTag">0 Profiles Tracked</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="deleteAllVisitorsBtn" type="button" class="btn btn-danger sm" title="Clear all visitor profiles directory">🗑️ Delete All Profiles</button>
+                <button id="addPersonBtn" type="button" class="btn btn-emerald sm">+ Register Person Profile</button>
+              </div>
+            </div>
+            <div class="visitors-grid" id="visitorsGrid">
+              <p class="empty-state">Loading visitor profiles...</p>
+            </div>
+          </section>
+
+          <!-- LOG EVENT AUDIT TABLE -->
+          <section class="glass-card logs-card">
+            <div class="logs-header-row">
+              <h3 class="table-title">Multi-Threat Audit & Re-ID Access Log</h3>
+              <div class="filters-row">
+                <input id="searchInput" type="text" class="cyber-input sm" placeholder="Search Code, Plate or ID..." />
+                <select id="directionFilter" class="cyber-input sm">
+                  <option value="ALL">All Directions</option>
+                  <option value="ENTRY">ENTRY (IN)</option>
+                  <option value="EXIT">EXIT (OUT)</option>
+                </select>
+                <select id="threatFilter" class="cyber-input sm">
+                  <option value="ALL">All Security Status</option>
+                  <option value="WEAPON">Critical: Weapons</option>
+                  <option value="MASKED">Threat: Masked Persons</option>
+                  <option value="NOPLATE">Threat: No Plate</option>
+                  <option value="NORMAL">Normal Access</option>
+                </select>
+                <button id="deleteAllLogsBtn" type="button" class="btn btn-danger sm glow-red" title="Clear all recorded access & threat logs">🗑️ Delete All Logs</button>
+              </div>
+            </div>
+
+            <div class="quick-chips-bar mb-12">
+              <span class="chip-label">Quick Filters:</span>
+              <button type="button" class="chip-btn active" data-filter="ALL">All Events</button>
+              <button type="button" class="chip-btn danger" data-filter="WEAPON">🚨 Weapons</button>
+              <button type="button" class="chip-btn warning" data-filter="MASKED">⚠️ Masked</button>
+              <button type="button" class="chip-btn info" data-filter="NOPLATE">🚗 No Plate</button>
+              <button type="button" class="chip-btn success" data-filter="NORMAL">✅ Normal</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>Snapshot ROI</th>
+                    <th>Cam</th>
+                    <th>Time (Local)</th>
+                    <th>Person Code / Visits</th>
+                    <th>Object Class</th>
+                    <th>Speed (km/h)</th>
+                    <th>Direction</th>
+                    <th>Threat Level & Category</th>
+                    <th>ANPR Plate</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                  <tr>
+                    <td colspan="10" class="empty-state">No access events logged yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- FULL-SCREEN SYSTEM SETTINGS MODAL -->
+    <div id="settingsModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card settings-modal-content">
+        <button id="settingsCloseBtn" class="modal-close">&times;</button>
+        <h2 class="modal-title">Live System Settings & Security Rules Console</h2>
+
+        <div class="settings-tabs">
+          <button class="tab-btn active" data-tab="tabCams">📹 Multi-Camera Manager</button>
+          <button class="tab-btn" data-tab="tabAi">⚙️ AI & CLAHE Night Vision</button>
+          <button class="tab-btn" data-tab="tabThreats">🛡️ Threat Rules & Webhooks</button>
+          <button class="tab-btn" data-tab="tabWatchlist">🚗 Vehicle Watchlist</button>
+          <button class="tab-btn" data-tab="tabStorage">🧹 Storage & Retention</button>
+          <button class="tab-btn" data-tab="tabAppearance">🎨 Appearance & FX</button>
+        </div>
+
+        <!-- TAB 1: MULTI-CAMERA MANAGER -->
+        <div class="tab-pane active" id="tabCams">
+          <div class="table-wrapper">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>Channel ID</th>
+                  <th>Location Name</th>
+                  <th>Source (RTSP/Webcam/File)</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="camListTableBody">
+                <tr><td colspan="5" class="empty-state">Loading camera channels...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: AI & CLAHE NIGHT VISION -->
+        <div class="tab-pane hidden" id="tabAi">
+          <label class="toggle-row mb-14">
+            <span>CLAHE AI Night Vision Mode (Low-Light CCTV Enhancement)</span>
+            <input type="checkbox" id="toggleNightVision" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <div class="form-group">
+            <label>YOLO Detection Confidence Threshold: <strong id="confValText" class="text-cyan">25%</strong></label>
+            <input type="range" id="confSlider" min="10" max="90" value="25" class="cyber-slider" />
+          </div>
+
+          <div class="form-group">
+            <label>IoU NMS Overlap Threshold: <strong id="iouValText" class="text-cyan">45%</strong></label>
+            <input type="range" id="iouSlider" min="20" max="80" value="45" class="cyber-slider" />
+          </div>
+
+          <div class="form-group">
+            <label for="lineOrientationSelect">Virtual Gate Line Orientation</label>
+            <select id="lineOrientationSelect" class="cyber-input">
+              <option value="HORIZONTAL">Horizontal Line (Top-Down Crossing)</option>
+              <option value="VERTICAL">Vertical Line (Left-Right Crossing)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TAB 3: THREAT RULES & WEBHOOKS -->
+        <div class="tab-pane hidden" id="tabThreats">
+          <label class="toggle-row mb-14">
+            <span>Audio Alarm Sound on Critical Threat</span>
+            <input type="checkbox" id="toggleAudioAlarm" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <div class="form-group">
+            <label for="webhookUrlInput">Security Alert Webhook URL (Discord/Telegram/API)</label>
+            <input type="text" id="webhookUrlInput" class="cyber-input" placeholder="https://your-server.com/api/threat_alert" />
+          </div>
+
+          <div class="form-group">
+            <label for="maskSensitivitySelect">Mask Threat Sensitivity</label>
+            <select id="maskSensitivitySelect" class="cyber-input">
+              <option value="STRICT">Strict (High Alert)</option>
+              <option value="MODERATE">Moderate (Standard)</option>
+              <option value="RELAXED">Relaxed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="alertPersistenceInput">Alert Persistence Threshold (Frames)</label>
+            <input type="number" id="alertPersistenceInput" class="cyber-input" value="15" min="1" max="100" />
+            <p class="help-text">How long an alert stays active in the ticker after threat leaves frame.</p>
+          </div>
+
+          <label class="toggle-row mb-14">
+            <span>Enable Weapon & Firearm Detection</span>
+            <input type="checkbox" id="toggleWeaponDetection" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row">
+            <span>Enable Unregistered Vehicle (No Plate) Alert</span>
+            <input type="checkbox" id="toggleNoPlateAlert" checked />
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+
+        <!-- TAB 4: VEHICLE WATCHLIST REGISTRY -->
+        <div class="tab-pane hidden" id="tabWatchlist">
+          <div class="watchlist-form">
+            <input type="text" id="watchPlateInput" class="cyber-input sm" placeholder="Plate Number (e.g. KA-05-CG-1234)" />
+            <select id="watchStatusSelect" class="cyber-input sm">
+              <option value="BLACKLIST">BLACKLIST (Critical Alarm)</option>
+              <option value="VIP">VIP (Welcome Notification)</option>
+            </select>
+            <input type="text" id="watchOwnerInput" class="cyber-input sm" placeholder="Owner Name" />
+            <button type="button" id="addWatchlistBtn" class="btn btn-primary sm">Add Entry</button>
+          </div>
+
+          <div class="table-wrapper mt-12">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>Plate Number</th>
+                  <th>Status</th>
+                  <th>Owner</th>
+                  <th>Notes</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="watchlistTableBody">
+                <tr><td colspan="5" class="empty-state">No watchlist entries added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: STORAGE & RETENTION PURGE -->
+        <div class="tab-pane hidden" id="tabStorage">
+          <div class="form-group">
+            <label for="retentionDaysInput">Snapshot Retention Days (Auto-Purge)</label>
+            <input type="number" id="retentionDaysInput" class="cyber-input" value="30" min="1" max="365" />
+          </div>
+          <button id="purgeSnapshotsBtn" type="button" class="btn btn-danger">Purge Old Snapshots Now</button>
+        </div>
+
+        <!-- TAB 6: APPEARANCE -->
+        <div class="tab-pane hidden" id="tabAppearance">
+          <div class="form-group">
+            <label>UI Accent Theme Palette</label>
+            <div class="theme-color-picker mt-10">
+              <button class="theme-color-btn" data-color="#0ea5e9" title="Neon Cyan" style="background: #0ea5e9;"></button>
+              <button class="theme-color-btn" data-color="#8b5cf6" title="Cyber Violet" style="background: #8b5cf6;"></button>
+              <button class="theme-color-btn" data-color="#10b981" title="Matrix Emerald" style="background: #10b981;"></button>
+              <button class="theme-color-btn" data-color="#f59e0b" title="Solar Amber" style="background: #f59e0b;"></button>
+              <button class="theme-color-btn" data-color="#f43f5e" title="Crimson Red" style="background: #f43f5e;"></button>
+            </div>
+            <p class="help-text">Select an accent color above to change dashboard theme instantly.</p>
+          </div>
+
+          <div class="form-group mt-14">
+            <label class="toggle-row">
+              <span>Cyber Scanlines FX Overlay</span>
+              <input type="checkbox" id="toggleScanlinesFx" checked />
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="saveSettingsBtn" type="button" class="btn btn-emerald glow-emerald">Save & Apply Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD CAMERA CHANNEL MODAL -->
+    <div id="addCamModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card" style="max-width: 480px;">
+        <button id="addCamCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title">Add CCTV Camera Stream Channel</h3>
+        <div class="form-group">
+          <label for="newCamId">Camera Channel ID</label>
+          <input type="text" id="newCamId" class="cyber-input" placeholder="cam_4" />
+        </div>
+        <div class="form-group">
+          <label for="newCamName">Location Name</label>
+          <input type="text" id="newCamName" class="cyber-input" placeholder="Gate 04 - East Gate" />
+        </div>
+        <div class="form-group">
+          <label for="newCamSource">Camera Source (0 / RTSP / Video File / demo)</label>
+          <input type="text" id="newCamSource" class="cyber-input" placeholder="rtsp://192.168.1.100:554/stream1" />
+        </div>
+        <div class="modal-footer">
+          <button id="saveNewCamBtn" type="button" class="btn btn-emerald">Add Stream Channel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIGHTBOX SNAPSHOT DEEP INSPECTION MODAL -->
+    <div id="snapshotModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card snapshot-modal-content">
+        <button id="modalCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title">High-Tech ROI Snapshot Security Inspection</h3>
+        
+        <div class="modal-inspection-toolbar">
+          <div class="zoom-controls">
+            <span class="toolbar-label">Image Zoom:</span>
+            <button type="button" id="zoomOutBtn" class="btn btn-cyber-outline sm">-</button>
+            <span id="zoomLevelText" class="text-cyan">100%</span>
+            <button type="button" id="zoomInBtn" class="btn btn-cyber-outline sm">+</button>
+            <button type="button" id="resetZoomBtn" class="btn btn-cyber-outline sm">Reset</button>
+          </div>
+          <div class="filter-controls">
+            <span class="toolbar-label">Contrast:</span>
+            <input type="range" id="contrastRange" min="50" max="200" value="100" class="cyber-slider sm" />
+            <span class="toolbar-label">Brightness:</span>
+            <input type="range" id="brightnessRange" min="50" max="200" value="100" class="cyber-slider sm" />
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-img-box" id="modalImgContainer">
+            <img id="modalImg" src="" alt="Cropped ROI Snapshot" />
+          </div>
+          <div class="modal-details">
+            <div class="detail-card">
+              <span class="detail-label">Log Record ID</span>
+              <span id="modalLogId" class="detail-val text-cyan">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Camera Location</span>
+              <span id="modalCamId" class="detail-val">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Local Timestamp</span>
+              <span id="modalTime" class="detail-val">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Person Re-ID Code</span>
+              <span id="modalPersonCode" class="badge-visit">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Total Gate Visits</span>
+              <span id="modalVisitCount" class="detail-val">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Speed Velocity</span>
+              <span id="modalSpeed" class="detail-val text-cyan">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Object Type</span>
+              <span id="modalType" class="badge-type">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Crossing Direction</span>
+              <span id="modalDir" class="badge-dir">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Threat Classification</span>
+              <span id="modalThreat" class="badge-threat">-</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">ANPR License Plate</span>
+              <span id="modalPlate" class="badge-plate">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEYBOARD SHORTCUTS CHEATSHEET MODAL -->
+    <div id="hotkeysModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card" style="max-width: 560px;">
+        <button id="hotkeysCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title">⌨️ Command Center Keyboard Shortcuts</h3>
+        <div class="hotkeys-grid mt-14">
+          <div class="hotkey-row"><kbd>1</kbd> - <kbd>4</kbd> <span>Select Camera Channel 1 - 4</span></div>
+          <div class="hotkey-row"><kbd>M</kbd> <span>Toggle 4-Camera Matrix View</span></div>
+          <div class="hotkey-row"><kbd>F</kbd> <span>Toggle Video Feed Fullscreen</span></div>
+          <div class="hotkey-row"><kbd>C</kbd> <span>Capture CCTV Frame Snapshot</span></div>
+          <div class="hotkey-row"><kbd>L</kbd> <span>Trigger Emergency Gate Lockdown</span></div>
+          <div class="hotkey-row"><kbd>S</kbd> <span>Open System Settings Console</span></div>
+          <div class="hotkey-row"><kbd>A</kbd> <span>Toggle FX Sound Synthesizer</span></div>
+          <div class="hotkey-row"><kbd>V</kbd> <span>Toggle AI Voice Speech Alerts</span></div>
+          <div class="hotkey-row"><kbd>?</kbd> <span>Open Shortcuts Reference</span></div>
+          <div class="hotkey-row"><kbd>Esc</kbd> <span>Close Active Modal</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY PATROL OFFICER DISPATCH MODAL -->
+    <div id="dispatchModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card" style="max-width: 520px;">
+        <button id="dispatchCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title">🛡️ Security Patrol Unit Dispatch</h3>
+        <p class="text-muted fs-13 mt-6">Deploy armed response team or campus security officers to threat location.</p>
+        
+        <form id="dispatchForm" class="settings-form mt-14">
+          <input type="hidden" id="dispatchLogId" value="0" />
+          <div class="form-group">
+            <label>Target Threat Event Log</label>
+            <input type="text" id="dispatchLogSummary" class="cyber-input" readonly value="#0 - Weapon Alert" />
+          </div>
+          <div class="form-group">
+            <label>Assigned Patrol Unit</label>
+            <select id="dispatchUnitSelect" class="cyber-select">
+              <option value="Patrol Unit 1 Alpha">Patrol Unit 1 Alpha (Gate 1 Entry)</option>
+              <option value="Patrol Unit 2 Bravo">Patrol Unit 2 Bravo (Main Quad Perimeter)</option>
+              <option value="Rapid Response Strike Team">Rapid Response Strike Team (Central Command)</option>
+              <option value="K9 Security Division">K9 Security Division (South Gate)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Lead Security Officer</label>
+            <input type="text" id="dispatchOfficerName" class="cyber-input" value="Officer Sharma (Badge #409)" />
+          </div>
+          <div class="form-group">
+            <label>Dispatch Operational Notes</label>
+            <input type="text" id="dispatchNotes" class="cyber-input" placeholder="Intercept target at Gate 1 vehicle barrier..." />
+          </div>
+          <div class="modal-footer mt-16">
+            <button type="button" id="cancelDispatchBtn" class="btn btn-cyber-outline">Cancel</button>
+            <button type="submit" class="btn btn-emerald">🚨 Confirm Dispatch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MATRIX AI FLOATING CHATBOT ASSISTANT -->
+    <div id="matrixAiWidget" class="ai-widget-box glass-card">
+      <div class="ai-widget-header" id="aiWidgetHeader">
+        <div class="ai-bot-avatar">🤖</div>
+        <div class="ai-bot-title">
+          <strong>MATRIX AI COPILOT v3.5</strong>
+          <span class="pulse-dot green"></span> <small class="text-cyan">AUTONOMOUS MONITOR</small>
+        </div>
+        <button id="toggleAiWidgetBtn" class="ai-widget-toggle-btn" title="Minimize/Expand">−</button>
+      </div>
+      <div class="ai-widget-body" id="aiWidgetBody">
+        <div class="ai-quick-chips">
+          <button type="button" class="ai-chip" data-cmd="stats">📊 Stats</button>
+          <button type="button" class="ai-chip" data-cmd="weapons">🚨 Weapons</button>
+          <button type="button" class="ai-chip" data-cmd="cam 2">📹 Cam 2</button>
+          <button type="button" class="ai-chip" data-cmd="lockdown">🚨 Lockdown</button>
+          <button type="button" class="ai-chip" data-cmd="report">📄 Report</button>
+        </div>
+        <div class="ai-chat-messages" id="aiChatMessages">
+          <div class="chat-msg bot">
+            <span class="bot-name">MATRIX AI:</span> Greetings Command. I am watching all 4 CCTV channels with autonomous threat detection. Click a quick chip, type a command, or click 🎙️ to use speech dictation!
+          </div>
+        </div>
+        <form id="aiChatForm" class="ai-chat-input-row">
+          <input type="text" id="aiChatInput" class="cyber-input sm" placeholder="Command MATRIX AI..." autocomplete="off" />
+          <button type="button" id="aiMicBtn" class="btn btn-cyber-outline sm" title="Click to Speak (Speech Recognition)">🎙️</button>
+          <button type="submit" class="btn btn-cyber-outline sm">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ANPR VEHICLE WATCHLIST REGISTRY MODAL -->
+    <div id="watchlistModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card" style="max-width: 640px;">
+        <button id="watchlistCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title">🚗 ANPR Vehicle Watchlist Console</h3>
+        <p class="text-muted fs-13 mt-6">Register and manage blacklisted, VIP, or stolen vehicle license plates.</p>
+
+        <form id="addWatchlistForm" class="settings-form mt-14" style="grid-template-columns: 1fr 1fr auto; display: grid; gap: 10px; align-items: end;">
+          <div>
+            <label>License Plate Text</label>
+            <input type="text" id="watchPlateText" class="cyber-input" placeholder="e.g. UP78AB1234" required />
+          </div>
+          <div>
+            <label>Classification Status</label>
+            <select id="watchPlateStatus" class="cyber-select">
+              <option value="BLACKLIST">BLACKLIST (High Risk)</option>
+              <option value="VIP">VIP / AUTHORIZED</option>
+              <option value="SUSPECT">SUSPECT (Monitor)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-emerald">+ Add Plate</button>
+        </form>
+
+        <div class="table-responsive mt-16" style="max-height: 260px; overflow-y: auto;">
+          <table class="cyber-table">
+            <thead>
+              <tr>
+                <th>Plate Text</th>
+                <th>Status</th>
+                <th>Registered Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="watchlistTableBody">
+              <tr><td colspan="4" class="empty-state">Loading registered watchlist...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSON RE-ID PROFILE MANAGEMENT MODAL -->
+    <div id="personModal" class="modal-overlay hidden">
+      <div class="modal-content glass-card" style="max-width: 520px;">
+        <button id="personCloseBtn" class="modal-close">&times;</button>
+        <h3 class="modal-title" id="personModalTitle">👤 Person Re-ID Profile</h3>
+        <p class="text-muted fs-13 mt-6">Register or update identity metadata for tracked individuals.</p>
+
+        <form id="personForm" class="settings-form mt-14">
+          <div class="form-group">
+            <label>Person Re-ID Code</label>
+            <input type="text" id="personCodeInput" class="cyber-input" placeholder="e.g. P-001" required />
+          </div>
+          <div class="form-group">
+            <label>Full Name / Identity Alias</label>
+            <input type="text" id="personNameInput" class="cyber-input" placeholder="e.g. Dr. A. K. Sharma / Student #1042" required />
+          </div>
+          <div class="form-group">
+            <label>Campus Role / Designation</label>
+            <select id="personRoleSelect" class="cyber-select">
+              <option value="STUDENT">STUDENT</option>
+              <option value="FACULTY">FACULTY / PROFESSOR</option>
+              <option value="STAFF">CAMPUS STAFF</option>
+              <option value="VISITOR">GUEST VISITOR</option>
+              <option value="CONTRACTOR">CONTRACTOR</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Security Clearance Status</label>
+            <select id="personStatusSelect" class="cyber-select">
+              <option value="REGULAR">REGULAR (Authorized Access)</option>
+              <option value="VIP">VIP (High Priority Clearance)</option>
+              <option value="SUSPECT">SUSPECT (Under Surveillance)</option>
+              <option value="BLACKLIST">BLACKLIST (Denied Access)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Security Audit Notes</label>
+            <input type="text" id="personNotesInput" class="cyber-input" placeholder="Authorized entry for CS Dept Lab 3..." />
+          </div>
+          <div class="modal-footer mt-16">
+            <button type="button" id="cancelPersonBtn" class="btn btn-cyber-outline">Cancel</button>
+            <button type="submit" class="btn btn-emerald">💾 Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- EMERGENCY LOCKDOWN STROBE FLASHER OVERLAY -->
+    <div id="strobeOverlay" class="strobe-flasher hidden"></div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
